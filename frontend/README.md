@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PySentinel front end
 
-## Getting Started
+Next.js 16 (App Router, Cache Components) with Tailwind CSS 4. It talks to the Django API in `../backend`.
 
-First, run the development server:
+## Run locally
 
-```bash
+```
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The Django server must be running on the address in `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Before committing, run `npm run lint` and `npm run build`.
 
-## Learn More
+## Pages
 
-To learn more about Next.js, take a look at the following resources:
+| Address | What it is |
+|---|---|
+| `/` | Upload form (the scanner), how it works, what is checked, privacy, questions and answers |
+| `/report/<id>` | A saved report, loaded in the browser. Never indexed by search engines |
+| `/rules`, `/rules/<slug>` | The public rule catalog (FR-16), prerendered at build time |
+| `/about` | How a scan works, what is stored, and the limits of the scan |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## The rule catalog
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`lib/rules.json` is generated from the rule files in `backend/scans/rules/`. Do not edit it by hand. After
+changing a rule, run this from `backend/`:
 
-## Deploy on Vercel
+```
+python manage.py export_rules
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+A backend test fails while the JSON is out of date.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Search engines
+
+- Each public page sets its title, description, canonical address and sharing card with `pageMetadata()` in
+  `lib/site.ts`.
+- The site address comes from `NEXT_PUBLIC_SITE_URL` if it is set. Otherwise it uses the production domain
+  that Vercel provides at build time.
+- `app/sitemap.ts`, `app/robots.ts`, `app/manifest.ts`, `app/opengraph-image.tsx` and the icons in `app/` are
+  served as `/sitemap.xml`, `/robots.txt` and so on.
+- Report pages send `noindex` both as a meta tag and as an `X-Robots-Tag` header (`next.config.ts`).
+- `proxy.ts` returns a real 404 status for rule addresses that do not exist.

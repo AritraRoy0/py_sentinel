@@ -1,0 +1,6 @@
+# A sample requirements.txt with old versions that have published vulnerabilities.
+requests==2.30.0
+flask==2.2.4
+jinja2==3.1.2
+pyyaml==5.3.1
+django>=4.2

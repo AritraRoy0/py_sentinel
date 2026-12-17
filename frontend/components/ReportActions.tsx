@@ -1,17 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import type { Report } from "@/lib/api";
+import CopyButton from "./CopyButton";
+import { DownloadIcon, LinkIcon, PrinterIcon } from "./icons";
 
-export default function ReportActions({ report }: { report: Report }) {
-  const [copied, setCopied] = useState(false);
+const BUTTON =
+  "inline-flex items-center gap-2 rounded-lg border border-line bg-white px-3.5 py-2 text-sm font-medium text-ink shadow-sm transition-colors hover:border-brand hover:text-brand";
 
-  async function copyLink() {
-    await navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 3000);
-  }
-
+export default function ReportActions({ report, onPrint }: { report: Report; onPrint: () => void }) {
   function downloadJson() {
     const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -23,16 +19,23 @@ export default function ReportActions({ report }: { report: Report }) {
   }
 
   return (
-    <div className="flex flex-wrap gap-3">
-      <button type="button" onClick={copyLink} className="rounded-md border border-line px-4 py-2 font-medium">
-        {copied ? "Link copied" : "Copy report link"}
-      </button>
-      <button type="button" onClick={downloadJson} className="rounded-md border border-line px-4 py-2 font-medium">
+    <div className="flex flex-wrap gap-2 print:hidden">
+      <CopyButton
+        text={typeof window === "undefined" ? "" : window.location.href}
+        label="Copy report link"
+        copiedLabel="Link copied"
+        announcement="Report link copied to the clipboard."
+        icon={<LinkIcon className="size-4" />}
+        className={BUTTON}
+      />
+      <button type="button" onClick={downloadJson} className={BUTTON}>
+        <DownloadIcon className="size-4" />
         Download JSON
       </button>
-      <p role="status" className="sr-only">
-        {copied ? "Report link copied to the clipboard." : ""}
-      </p>
+      <button type="button" onClick={onPrint} className={BUTTON}>
+        <PrinterIcon className="size-4" />
+        Print
+      </button>
     </div>
   );
 }

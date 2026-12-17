@@ -32,8 +32,7 @@ export function selectionErrors(selected: SelectedFile[]): string[] {
   if (names.filter((name) => name.endsWith(".py")).length > MAX_PYTHON_FILES) {
     errors.push(`Upload at most ${MAX_PYTHON_FILES} .py files.`);
   }
-  const total = selected.reduce((sum, s) => sum + s.file.size, 0);
-  if (total > MAX_TOTAL_BYTES) {
+  if (totalSize(selected) > MAX_TOTAL_BYTES) {
     errors.push("The upload is larger than 4 MB in total. Remove some files to continue.");
   }
   return errors;
@@ -41,5 +40,21 @@ export function selectionErrors(selected: SelectedFile[]): string[] {
 
 export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
-  return `${(bytes / 1024).toFixed(1)} KB`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+/** Identifies one file on disk, so adding the same file twice can be ignored. */
+export function fileKey(file: File): string {
+  return `${file.name}|${file.size}|${file.lastModified}`;
+}
+
+export function fileKind(name: string): "requirements" | "python" | "other" {
+  if (name === REQUIREMENTS_NAME) return "requirements";
+  if (name.endsWith(".py")) return "python";
+  return "other";
+}
+
+export function totalSize(selected: SelectedFile[]): number {
+  return selected.reduce((sum, s) => sum + s.file.size, 0);
 }

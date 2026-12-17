@@ -1,18 +1,51 @@
 @import "tailwindcss";
 
-/* Design tokens from Milestone 2B, Table 10 */
+/* Design tokens from Milestone 2B, Table 10, plus surface and border shades for layout.
+   Text colors keep at least 4.5:1 contrast on white; "line" keeps 3:1 for control outlines. */
 @theme {
   --color-ink: #111827;
   --color-muted: #4b5563;
   --color-brand: #1d4ed8;
+  --color-brand-dark: #1e3a8a;
+  --color-brand-soft: #eff6ff;
   --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-ok: #15803d;
+  --color-ok-soft: #f0fdf4;
+  --color-warn-soft: #fefce8;
   --color-code: #f3f4f6;
   --color-line: #6b7280;
+  --color-border: #e5e7eb;
+  --color-surface: #f9fafb;
   --color-critical: #991b1b;
   --color-high: #c2410c;
   --color-medium: #854d0e;
   --color-low: #1e40af;
   --color-unknown: #4b5563;
+
+  --animate-fade-in: fade-in 0.25s ease-out both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Fonts loaded by next/font in app/layout.tsx */
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 1rem;
 }
 
 body {
@@ -20,8 +53,49 @@ body {
   color: var(--color-ink);
 }
 
+::selection {
+  background: #bfdbfe;
+}
+
 /* A visible 2-pixel focus outline on everything you can tab to (WCAG 2.4.7) */
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+/* <details> cards draw their own chevron */
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Printed reports: no navigation or buttons, and every finding printed in full */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  body {
+    font-size: 11pt;
+  }
+  details > :not(summary) {
+    display: block !important;
+  }
+  .break-inside-avoid {
+    break-inside: avoid;
+  }
 }
