@@ -138,9 +138,15 @@ MAILERS = {
 }
 
 # Front-end addresses allowed to call this API from a browser
-CORS_ALLOWED_ORIGINS = os.environ.get(
-    "CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
-).split(",")
+CORS_ALLOWED_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in os.environ.get(
+        "CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
+    ).split(",")
+    if origin.strip()
+]
+
+
 REST_FRAMEWORK = {
     # PySentinel has no accounts, so requests are never tied to a login session
     "DEFAULT_AUTHENTICATION_CLASSES": [],
