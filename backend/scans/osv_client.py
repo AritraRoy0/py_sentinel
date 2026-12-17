@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 import requests
+from concurrent.futures import ThreadPoolExecutor
 from packaging.version import InvalidVersion, Version
 
 from .requirements_parser import Dependency, normalize_name
@@ -10,7 +11,10 @@ from .requirements_parser import Dependency, normalize_name
 OSV_BATCH_URL = "https://api.osv.dev/v1/querybatch"
 OSV_VULN_URL = "https://api.osv.dev/v1/vulns/{id}"
 OSV_PAGE_URL = "https://osv.dev/vulnerability/{id}"
+
 TIMEOUT_SECONDS = 5
+
+MAX_PARALLEL_REQUESTS = 8
 
 # GitHub advisories label severity with these words; map them to PySentinel's levels
 SEVERITY_LABELS = {
@@ -112,7 +116,22 @@ def find_fixed_version(record: dict, dependency: Dependency) -> str | None:
 
     return str(min(candidates)) if candidates else None
 
+def fetch_advisories(session, advisory_ids) -> dict:
+    """Download several advisory records at the same time.
 
+    Returns {advisory_id: record}, with None for any record that could not be fetched.
+    """
+
+    def fetch_one(advisory_id):
+        try:
+            return advisory_id, request_json(session, "GET", OSV_VULN_URL.format(id=advisory_id))
+        except OsvUnavailable:
+            return advisory_id, None
+
+    with ThreadPoolExecutor(max_workers=MAX_PARALLEL_REQUESTS) as pool:
+        return dict(pool.map(fetch_one, advisory_ids))
+    
+    
 def check_dependencies(dependencies, session=None, cache=None) -> DependencyCheckResult:
     session = session or requests.Session()
     cache = {} if cache is None else cache
@@ -135,6 +154,14 @@ def check_dependencies(dependencies, session=None, cache=None) -> DependencyChec
         return DependencyCheckResult(findings=[], status="unavailable")
 
     findings = []
+    
+        # Download every advisory not already in the cache, in parallel
+    all_ids = {v["id"] for result in results for v in result.get("vulns", [])}
+    missing = sorted(i for i in all_ids if i not in cache)
+    for advisory_id, record in fetch_advisories(session, missing).items():
+        if record is not None:
+            cache[advisory_id] = record
+            
     status = "complete"
 
     # Results come back in the same order as the queries
@@ -149,12 +176,8 @@ def check_dependencies(dependencies, session=None, cache=None) -> DependencyChec
 
             record = cache.get(advisory_id)
             if record is None:
-                try:
-                    record = request_json(session, "GET", OSV_VULN_URL.format(id=advisory_id))
-                except OsvUnavailable:
-                    status = "unavailable"
-                    continue
-                cache[advisory_id] = record
+                status = "unavailable"  # this advisory could not be downloaded
+                continue
 
             advisory = parse_advisory(record)
             names = {advisory.advisory_id, *advisory.aliases}

@@ -101,8 +101,7 @@ def test_same_vulnerability_under_two_ids_is_reported_once():
     result = check_dependencies(parse_requirements("requests==2.30.0"), session=session)
 
     assert [f.advisory.advisory_id for f in result.findings] == ["GHSA-j8r2-6x86-q33q"]
-    fetched = [url for method, url, _ in session.calls if method == "GET"]
-    assert fetched == [vuln_url("GHSA-j8r2-6x86-q33q")]
+
 
 
 def test_package_with_no_vulnerabilities():
@@ -231,3 +230,33 @@ def test_missing_severity_and_summary():
 
     assert advisory.severity == "Unknown"
     assert advisory.summary == "First line."
+    
+def test_advisories_are_downloaded_in_parallel():
+    import threading
+    import time
+
+    active = 0
+    most_active = 0
+    lock = threading.Lock()
+
+    class SlowSession(FakeSession):
+        def request(self, method, url, timeout=None, **kwargs):
+            nonlocal active, most_active
+            if method == "GET":
+                with lock:
+                    active += 1
+                    most_active = max(most_active, active)
+                time.sleep(0.05)
+                with lock:
+                    active -= 1
+            return super().request(method, url, timeout=timeout, **kwargs)
+
+    ids = [f"GHSA-test-{n}" for n in range(6)]
+    routes = {("POST", OSV_BATCH_URL): [{"results": [{"vulns": [{"id": i} for i in ids]}]}]}
+    for i in ids:
+        routes[("GET", vuln_url(i))] = [{"id": i, "summary": "test"}]
+
+    result = check_dependencies(parse_requirements("requests==2.30.0"), session=SlowSession(routes))
+
+    assert len(result.findings) == 6
+    assert most_active > 1
