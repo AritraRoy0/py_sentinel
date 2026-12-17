@@ -1,6 +1,27 @@
 @import "tailwindcss";
 
+/* Design tokens from Milestone 2B, Table 10 */
+@theme {
+  --color-ink: #111827;
+  --color-muted: #4b5563;
+  --color-brand: #1d4ed8;
+  --color-danger: #b91c1c;
+  --color-code: #f3f4f6;
+  --color-line: #6b7280;
+  --color-critical: #991b1b;
+  --color-high: #c2410c;
+  --color-medium: #854d0e;
+  --color-low: #1e40af;
+  --color-unknown: #4b5563;
+}
+
 body {
   background: #ffffff;
-  color: #111827;
+  color: var(--color-ink);
+}
+
+/* A visible 2-pixel focus outline on everything you can tab to (WCAG 2.4.7) */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
