@@ -41,4 +41,10 @@ RULE = Rule(
         "plain data: strings, numbers, lists and dictionaries."
     ),
     matches=matches,
+    example="import yaml\n\nconfig = yaml.load(text, Loader=yaml.Loader)",
+    safe_example="import yaml\n\nconfig = yaml.safe_load(text)",
+    limitations=(
+        "A custom loader class that is safe is still flagged, because only PyYAML's own safe "
+        "loaders are on the allowlist."
+    ),
 )

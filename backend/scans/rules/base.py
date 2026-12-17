@@ -64,3 +64,8 @@ class Rule:
     why: str
     fix: str
     matches: Callable[[ast.AST, Context], bool]
+    # Shown on the public rule pages (FR-16). tests/test_rule_examples.py proves that
+    # example triggers the rule and safe_example triggers no rule at all.
+    example: str = ""
+    safe_example: str = ""
+    limitations: str = ""

@@ -62,4 +62,11 @@ RULE = Rule(
         "If this secret was ever committed, treat it as leaked and replace it."
     ),
     matches=matches,
+    example="API_KEY = \"sk-live-1234567890abcdef\"",
+    safe_example="import os\n\nAPI_KEY = os.environ[\"API_KEY\"]",
+    limitations=(
+        "Only text values assigned to names that look like secrets (password, token, api_key and "
+        "similar) are found. A secret stored under an unrelated name, or built from several "
+        "pieces, is missed."
+    ),
 )

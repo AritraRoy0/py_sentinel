@@ -26,4 +26,10 @@ RULE = Rule(
         "but never runs code."
     ),
     matches=matches,
+    example="from flask import request\n\nresult = eval(request.args[\"expr\"])",
+    safe_example="import ast\n\nnumbers = ast.literal_eval(text)  # accepts \"[1, 2, 3]\", never runs code",
+    limitations=(
+        "Only direct calls to eval() and exec() are flagged. Calls made indirectly, for example "
+        "through getattr(builtins, \"eval\"), are not detected."
+    ),
 )

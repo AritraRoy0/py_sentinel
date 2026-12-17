@@ -37,4 +37,10 @@ RULE = Rule(
         "argument and is never interpreted by a shell."
     ),
     matches=matches,
+    example="import subprocess\n\nsubprocess.run(\"ping -c 1 \" + host, shell=True)",
+    safe_example="import subprocess\n\nsubprocess.run([\"ping\", \"-c\", \"1\", host], check=True)",
+    limitations=(
+        "Only the literal value shell=True is flagged. If shell is set from a variable, the call "
+        "is not reported."
+    ),
 )

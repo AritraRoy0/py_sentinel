@@ -25,4 +25,10 @@ RULE = Rule(
         'subprocess.run(["ping", "-c", "1", host]), and do not set shell=True.'
     ),
     matches=matches,
+    example="import os\n\nos.system(\"nslookup \" + host)",
+    safe_example="import subprocess\n\nsubprocess.run([\"nslookup\", host], check=True)",
+    limitations=(
+        "Every call is flagged, even when the command is fixed text with no user input, because "
+        "the rule does not track where the text comes from."
+    ),
 )

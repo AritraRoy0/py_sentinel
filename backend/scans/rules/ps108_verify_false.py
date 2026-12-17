@@ -34,4 +34,10 @@ RULE = Rule(
         'the path to that certificate instead, for example verify="/path/to/company-ca.pem".'
     ),
     matches=matches,
+    example="import requests\n\nresponse = requests.get(url, verify=False)",
+    safe_example="import requests\n\nresponse = requests.get(url, timeout=10)",
+    limitations=(
+        "Only calls made directly on the requests or httpx modules are checked. A Session or "
+        "Client object created first, as in session.get(url, verify=False), is not flagged."
+    ),
 )

@@ -29,4 +29,10 @@ RULE = Rule(
         'from the command line with flask run --debug, or read it from an environment variable.'
     ),
     matches=matches,
+    example="app.run(debug=True)",
+    safe_example="import os\n\napp.run(debug=os.environ.get(\"FLASK_DEBUG\") == \"1\")",
+    limitations=(
+        "Any .run(debug=True) call is flagged, so a different library with a run() method that "
+        "takes debug=True would be reported as well."
+    ),
 )

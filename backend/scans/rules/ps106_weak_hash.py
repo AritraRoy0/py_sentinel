@@ -45,4 +45,10 @@ RULE = Rule(
         "need a checksum, write hashlib.md5(data, usedforsecurity=False) to say so."
     ),
     matches=matches,
+    example="import hashlib\n\ndigest = hashlib.md5(password.encode()).hexdigest()",
+    safe_example="import hashlib\nimport os\n\nsalt = os.urandom(16)\nkey = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)",
+    limitations=(
+        "MD5 and SHA-1 used only as checksums are flagged too, unless the call says so with "
+        "usedforsecurity=False."
+    ),
 )

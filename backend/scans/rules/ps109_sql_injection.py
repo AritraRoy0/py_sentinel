@@ -66,4 +66,10 @@ RULE = Rule(
         "(sqlite3 uses ? as the placeholder instead of %s.)"
     ),
     matches=matches,
+    example="cursor.execute(f\"SELECT * FROM users WHERE name = '{name}'\")",
+    safe_example="cursor.execute(\"SELECT * FROM users WHERE name = %s\", (name,))",
+    limitations=(
+        "The query must be built inside the execute() call. A query built on an earlier line and "
+        "passed in as a variable is not detected, because that needs data-flow analysis."
+    ),
 )

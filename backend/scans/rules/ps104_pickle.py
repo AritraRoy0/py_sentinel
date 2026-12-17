@@ -26,4 +26,10 @@ RULE = Rule(
         "could have changed them."
     ),
     matches=matches,
+    example="import pickle\n\nobj = pickle.loads(request.data)",
+    safe_example="import json\n\nobj = json.loads(request.data)",
+    limitations=(
+        "Only the standard pickle module is checked. Libraries that use pickle internally, such "
+        "as shelve, dill or joblib, are not flagged."
+    ),
 )
