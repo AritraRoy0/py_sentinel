@@ -26,6 +26,13 @@ def normalize_name(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
+def pinned_version_from_spec(version_spec: str) -> str | None:
+    """The exact version in a spec such as "==2.31.0", or None if the spec allows several versions."""
+    if version_spec.startswith("==") and "," not in version_spec and "*" not in version_spec:
+        return version_spec[2:]
+    return None
+
+
 def parse_requirements(text: str) -> list[Dependency]:
     dependencies = []
 
@@ -50,16 +57,11 @@ def parse_requirements(text: str) -> list[Dependency]:
 
         version_spec = rest.replace(" ", "")
 
-        if version_spec.startswith("==") and "," not in version_spec and "*" not in version_spec:
-            pinned_version = version_spec[2:]
-        else:
-            pinned_version = None
-
         dependencies.append(
             Dependency(
                 name=normalize_name(match.group()),
                 version_spec=version_spec,
-                pinned_version=pinned_version,
+                pinned_version=pinned_version_from_spec(version_spec),
                 line_number=line_number,
             )
         )
