@@ -141,3 +141,20 @@ MAILERS = {
 CORS_ALLOWED_ORIGINS = os.environ.get(
     "CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
 ).split(",")
+REST_FRAMEWORK = {
+    # PySentinel has no accounts, so requests are never tied to a login session
+    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    # Browsable API pages only in local development; production serves JSON only
+    "DEFAULT_RENDERER_CLASSES": (
+        ["rest_framework.renderers.JSONRenderer"]
+        if not DEBUG
+        else [
+            "rest_framework.renderers.JSONRenderer",
+            "rest_framework.renderers.BrowsableAPIRenderer",
+        ]
+    ),
+}
+
+# Keep uploaded files in memory, never in temporary files on disk (NFR-4)
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+DATA_UPLOAD_MAX_NUMBER_FILES = 30
